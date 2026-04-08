@@ -1,9 +1,11 @@
 """Tests for termgrid CLI parsing (T1), layout parsing (T2), target parsing (T3),
-screen size detection (T4), grid geometry (T5), and macOS launcher (T6)."""
+screen size detection (T4), grid geometry (T5), macOS launcher (T6),
+and Linux launcher (T7)."""
 
 from __future__ import annotations
 
 import os
+import subprocess
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -14,6 +16,7 @@ from termgrid import (
     _build_cd_command,
     calculate_grid,
     get_screen_size,
+    launch_linux,
     launch_macos,
     main,
     parse_args,
@@ -370,6 +373,17 @@ class TestMain:
         assert args[0][2] is None  # user_host
         assert args[0][3] == "/tmp"  # path
 
+    @patch("termgrid.platform.system", return_value="Linux")
+    @patch("termgrid.launch_linux")
+    def test_main_calls_linux_launcher(self, mock_launch, _mock_sys):
+        main(["3", "/tmp"])
+        mock_launch.assert_called_once()
+        args = mock_launch.call_args
+        tiles = args[0][0]
+        assert len(tiles) == 3
+        assert args[0][1] is False  # is_remote
+        assert args[0][3] == "/tmp"  # path
+
     @patch("termgrid.platform.system", return_value="FakeOS")
     def test_main_unsupported_platform_exits(self, _mock_sys, capsys):
         with pytest.raises(SystemExit) as exc_info:
@@ -450,3 +464,114 @@ class TestLaunchMacos:
         cmd = mock_run.call_args[0][0]
         assert cmd[0] == "osascript"
         assert cmd[1] == "-e"
+
+
+class TestLaunchLinux:
+    """Tests for Linux launcher (T7)."""
+
+    @patch("termgrid.shutil.which", return_value=None)
+    def test_missing_gnome_terminal_raises(self, mock_which):
+        tiles = [(0, 0, 100, 100)]
+        with pytest.raises(RuntimeError, match="gnome-terminal not found"):
+            launch_linux(tiles, False, None, "/tmp")
+
+    @patch(
+        "termgrid.shutil.which",
+        side_effect=lambda cmd: None if cmd == "xdotool" else "/usr/bin/gnome-terminal",
+    )
+    def test_missing_xdotool_raises(self, mock_which):
+        tiles = [(0, 0, 100, 100)]
+        with pytest.raises(RuntimeError, match="xdotool not found"):
+            launch_linux(tiles, False, None, "/tmp")
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_launches_correct_number_of_windows(
+        self, mock_popen, mock_run, mock_sleep, _mock_which
+    ):
+        mock_run.return_value = MagicMock(stdout="12345\n", returncode=0)
+        tiles = [(0, 0, 960, 1080), (964, 0, 960, 1080)]
+        launch_linux(tiles, False, None, "/tmp")
+        assert mock_popen.call_count == 2
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_calls_gnome_terminal(self, mock_popen, mock_run, mock_sleep, _mock_which):
+        mock_run.return_value = MagicMock(stdout="12345\n", returncode=0)
+        tiles = [(0, 0, 100, 100)]
+        launch_linux(tiles, False, None, "/tmp")
+        cmd = mock_popen.call_args[0][0]
+        assert cmd[0] == "gnome-terminal"
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_sets_gdk_backend_env(self, mock_popen, mock_run, mock_sleep, _mock_which):
+        mock_run.return_value = MagicMock(stdout="12345\n", returncode=0)
+        tiles = [(0, 0, 100, 100)]
+        launch_linux(tiles, False, None, "/tmp")
+        env = mock_popen.call_args[1]["env"]
+        assert env["GDK_BACKEND"] == "x11"
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_xdotool_positions_window(
+        self, mock_popen, mock_run, mock_sleep, _mock_which
+    ):
+        mock_run.return_value = MagicMock(stdout="99999\n", returncode=0)
+        tiles = [(100, 200, 800, 600)]
+        launch_linux(tiles, False, None, "/tmp")
+        # xdotool search + windowmove + windowsize = 3 calls
+        assert mock_run.call_count == 3
+        move_call = mock_run.call_args_list[1]
+        assert move_call[0][0] == ["xdotool", "windowmove", "99999", "100", "200"]
+        size_call = mock_run.call_args_list[2]
+        assert size_call[0][0] == ["xdotool", "windowsize", "99999", "800", "600"]
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_ssh_command_in_terminal(
+        self, mock_popen, mock_run, mock_sleep, _mock_which
+    ):
+        mock_run.return_value = MagicMock(stdout="12345\n", returncode=0)
+        tiles = [(0, 0, 100, 100)]
+        launch_linux(tiles, True, "user@host", "/app")
+        cmd = mock_popen.call_args[0][0]
+        shell_arg = cmd[4]  # ["gnome-terminal", "--", "bash", "-c", shell_cmd]
+        assert "ssh user@host" in shell_arg
+        assert "cd /app" in shell_arg
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch(
+        "termgrid.subprocess.run",
+        side_effect=subprocess.CalledProcessError(1, "xdotool"),
+    )
+    @patch("termgrid.subprocess.Popen")
+    def test_xdotool_failure_does_not_crash(
+        self, mock_popen, mock_run, mock_sleep, _mock_which
+    ):
+        """If xdotool fails, the window still launches (best-effort positioning)."""
+        tiles = [(0, 0, 100, 100)]
+        launch_linux(tiles, False, None, "/tmp")  # Should not raise
+        assert mock_popen.call_count == 1
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/found")
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    @patch("termgrid.subprocess.Popen")
+    def test_delay_between_windows(self, mock_popen, mock_run, mock_sleep, _mock_which):
+        mock_run.return_value = MagicMock(stdout="12345\n", returncode=0)
+        tiles = [(0, 0, 100, 100), (104, 0, 100, 100)]
+        launch_linux(tiles, False, None, "/tmp")
+        # sleep called once per tile (0.8s each)
+        assert mock_sleep.call_count == 2

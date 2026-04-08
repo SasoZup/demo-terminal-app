@@ -15,3 +15,5 @@ iter=4 | tokens_in=24 tokens_out=9012 | cost=$0.5202 | cumulative=$1.8315
 iter=5 | task=T5 grid geometry calculator | status=DONE | calculate_grid() added with 4px gaps, wired into main() + dry-run tile output. 47 tests passing (8 new). Commit blocked by hook: ruff not on PATH in commit-gate.sh. Code is staged on branch feat/t5-grid-geometry.
 iter=5 | tokens_in=30 tokens_out=6871 | cost=$0.5353 | cumulative=$2.3668
 iter=6 | task=T6 macOS launcher | status=DONE (uncommitted) | launch_macos() added with AppleScript bounds positioning, _build_cd_command() helper, main() dispatch on Darwin. 58 tests passing (11 new). Commit blocked by hook: ruff not on PATH in commit-gate.sh. Code staged on feat/t5-grid-geometry.
+iter=6 | tokens_in=34 tokens_out=8529 | cost=$0.6496 | cumulative=$3.0164
+iter=7 | task=T7 Linux launcher | status=DONE | launch_linux() added with gnome-terminal + xdotool, GDK_BACKEND=x11 for Wayland, tool availability checks. main() dispatches on Linux. 68 tests passing (10 new). Commit pending.

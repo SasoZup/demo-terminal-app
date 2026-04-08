@@ -11,6 +11,7 @@ import argparse
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -188,6 +189,69 @@ def launch_macos(
             time.sleep(0.5)
 
 
+def launch_linux(
+    tiles: list[tuple[int, int, int, int]],
+    is_remote: bool,
+    user_host: str | None,
+    path: str,
+) -> None:
+    """Launch terminal tiles on Linux using gnome-terminal + xdotool.
+
+    Each tile gets its own gnome-terminal window. After launching,
+    xdotool is used to find the new window and position/resize it.
+    Falls back to GDK_BACKEND=x11 to handle Wayland environments.
+
+    Raises RuntimeError if gnome-terminal or xdotool is not available.
+    """
+    if not shutil.which("gnome-terminal"):
+        raise RuntimeError(
+            "gnome-terminal not found. Install it or use a supported terminal."
+        )
+    if not shutil.which("xdotool"):
+        raise RuntimeError("xdotool not found. Install it: sudo apt install xdotool")
+
+    cd_cmd = _build_cd_command(is_remote, user_host, path)
+    env = {**os.environ, "GDK_BACKEND": "x11"}
+
+    for i, (x, y, w, h) in enumerate(tiles):
+        # Launch gnome-terminal with the cd command
+        shell_cmd = f"{cd_cmd} && exec bash"
+        subprocess.Popen(
+            ["gnome-terminal", "--", "bash", "-c", shell_cmd],
+            env=env,
+        )
+        # Wait for the window to appear
+        time.sleep(0.8)
+
+        # Find the most recently created terminal window
+        try:
+            result = subprocess.run(
+                ["xdotool", "search", "--name", "Terminal", "--onlyvisible"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            window_ids = result.stdout.strip().split("\n")
+            if not window_ids or not window_ids[-1]:
+                continue
+            wid = window_ids[-1]
+
+            # Position and resize the window
+            subprocess.run(
+                ["xdotool", "windowmove", wid, str(x), str(y)],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                ["xdotool", "windowsize", wid, str(w), str(h)],
+                check=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError:
+            # Best-effort positioning; window still launches
+            pass
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for termgrid."""
     parser = argparse.ArgumentParser(
@@ -264,6 +328,8 @@ def main(argv: list[str] | None = None) -> None:
     system = platform.system()
     if system == "Darwin":
         launch_macos(tiles, is_remote, user_host, path)
+    elif system == "Linux":
+        launch_linux(tiles, is_remote, user_host, path)
     else:
         print(f"Error: unsupported platform '{system}'", file=sys.stderr)
         sys.exit(1)
