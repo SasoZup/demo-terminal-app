@@ -17,3 +17,5 @@ iter=5 | tokens_in=30 tokens_out=6871 | cost=$0.5353 | cumulative=$2.3668
 iter=6 | task=T6 macOS launcher | status=DONE (uncommitted) | launch_macos() added with AppleScript bounds positioning, _build_cd_command() helper, main() dispatch on Darwin. 58 tests passing (11 new). Commit blocked by hook: ruff not on PATH in commit-gate.sh. Code staged on feat/t5-grid-geometry.
 iter=6 | tokens_in=34 tokens_out=8529 | cost=$0.6496 | cumulative=$3.0164
 iter=7 | task=T7 Linux launcher | status=DONE | launch_linux() added with gnome-terminal + xdotool, GDK_BACKEND=x11 for Wayland, tool availability checks. main() dispatches on Linux. 68 tests passing (10 new). Commit pending.
+iter=7 | tokens_in=30 tokens_out=8351 | cost=$0.6121 | cumulative=$3.6285
+iter=8 | task=T8 Windows launcher | status=DONE | launch_windows() added with PowerShell + ctypes EnumWindows/MoveWindow, DPI-aware, unique window titles for identification. main() dispatches on Windows. 76 tests passing (8 new). Commit pending.

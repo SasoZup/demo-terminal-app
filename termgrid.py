@@ -252,6 +252,79 @@ def launch_linux(
             pass
 
 
+def launch_windows(
+    tiles: list[tuple[int, int, int, int]],
+    is_remote: bool,
+    user_host: str | None,
+    path: str,
+) -> None:
+    """Launch terminal tiles on Windows using PowerShell + ctypes window management.
+
+    Each tile gets its own PowerShell console window, spawned with
+    CREATE_NEW_CONSOLE. After spawning, EnumWindows is used to find
+    the new console HWND and MoveWindow positions it to the tile rect.
+
+    Raises RuntimeError if ctypes windll is unavailable (non-Windows).
+    """
+    try:
+        import ctypes  # noqa: PLC0415
+        import ctypes.wintypes  # noqa: PLC0415
+    except (ImportError, AttributeError) as exc:
+        raise RuntimeError(f"ctypes.windll unavailable (not Windows?): {exc}") from exc
+
+    user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+
+    # DPI awareness for correct pixel positioning
+    try:
+        user32.SetProcessDPIAware()
+    except AttributeError:
+        pass  # Pre-Vista fallback — positioning may be slightly off
+
+    cd_cmd = _build_cd_command(is_remote, user_host, path)
+    CREATE_NEW_CONSOLE = 0x00000010
+
+    # Collect existing console window PIDs before launching
+    for x, y, w, h in tiles:
+        # Build PowerShell command that cd's and stays open
+        ps_cmd = f'{cd_cmd}; $Host.UI.RawUI.WindowTitle = "termgrid-{x}-{y}"'
+
+        subprocess.Popen(
+            ["powershell.exe", "-NoExit", "-Command", ps_cmd],
+            creationflags=CREATE_NEW_CONSOLE,
+        )
+
+        # Wait for the window to appear
+        time.sleep(0.8)
+
+        # Find the window by its unique title
+        target_title = f"termgrid-{x}-{y}"
+        hwnd_found = ctypes.c_void_p(0)
+
+        @ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)  # type: ignore[misc]
+        def enum_callback(hwnd: int, _lparam: int) -> bool:
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length > 0:
+                buf = ctypes.create_unicode_buffer(length + 1)
+                user32.GetWindowTextW(hwnd, buf, length + 1)
+                if target_title in buf.value:
+                    hwnd_found.value = hwnd  # type: ignore[assignment]
+                    return False  # Stop enumeration
+            return True
+
+        user32.EnumWindows(enum_callback, 0)
+
+        if hwnd_found.value:
+            # MoveWindow(hwnd, x, y, width, height, bRepaint)
+            user32.MoveWindow(
+                hwnd_found.value,
+                x,
+                y,
+                w,
+                h,
+                True,
+            )
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for termgrid."""
     parser = argparse.ArgumentParser(
@@ -330,6 +403,8 @@ def main(argv: list[str] | None = None) -> None:
         launch_macos(tiles, is_remote, user_host, path)
     elif system == "Linux":
         launch_linux(tiles, is_remote, user_host, path)
+    elif system == "Windows":
+        launch_windows(tiles, is_remote, user_host, path)
     else:
         print(f"Error: unsupported platform '{system}'", file=sys.stderr)
         sys.exit(1)

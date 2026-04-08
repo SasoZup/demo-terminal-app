@@ -26,7 +26,7 @@ Track current tasks here. Claude reads this at session start.
 ### Phase 3: Platform Launchers
 - [x] T6: Add macOS launcher — AppleScript via `osascript`: `do script` + `delay 0.5` + `set bounds {x1,y1,x2,y2}`. Handle both `cd /path` and `ssh user@host -t "cd /path && $SHELL"`. (priority: high)
 - [x] T7: Add Linux launcher — `gnome-terminal -- bash -c "cd ... && exec bash"` + `xdotool windowmove/windowsize` for positioning. Detect xdotool availability, handle Wayland via `GDK_BACKEND=x11`. (priority: high)
-- [ ] T8: Add Windows launcher — `subprocess.Popen(['powershell.exe', '-NoExit', ...], creationflags=CREATE_NEW_CONSOLE)`. Poll `EnumWindows` for HWND via ctypes. `MoveWindow` to position. Call `SetProcessDPIAware()` at startup. (priority: high)
+- [x] T8: Add Windows launcher — `subprocess.Popen(['powershell.exe', '-NoExit', ...], creationflags=CREATE_NEW_CONSOLE)`. Poll `EnumWindows` for HWND via ctypes. `MoveWindow` to position. Call `SetProcessDPIAware()` at startup. (priority: high)
 
 ### Phase 4: Integration & Polish
 - [ ] T9: Wire SSH support into all launchers — build command `ssh user@host -t "cd /path && $SHELL"`, pass to each platform launcher. Test with dry-run. (priority: medium)

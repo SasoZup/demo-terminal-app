@@ -12,3 +12,4 @@ Format: `[YYYY-MM-DD] <one-line summary of session>`
 [2026-04-08] Iter 5: Added calculate_grid() — returns (x,y,w,h) rects with 4px gaps, row-major order. Wired into main() dry-run with tile positions. T5 done, 47 tests passing.
 [2026-04-08] Iter 6: Added launch_macos() — AppleScript via osascript, positions Terminal.app windows with bounds. _build_cd_command() for local/SSH. main() dispatches on Darwin. T6 done, 58 tests passing. Commit blocked by hook (ruff not on PATH).
 [2026-04-08] Iter 7: Added launch_linux() — gnome-terminal + xdotool, GDK_BACKEND=x11 for Wayland, tool availability checks. main() dispatches on Linux. T7 done, 68 tests passing.
+[2026-04-08] Iter 8: Added launch_windows() — PowerShell + ctypes EnumWindows/MoveWindow, DPI-aware, unique window titles for HWND lookup. main() dispatches on Windows. T8 done, 76 tests passing.

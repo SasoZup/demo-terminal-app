@@ -1,6 +1,6 @@
 """Tests for termgrid CLI parsing (T1), layout parsing (T2), target parsing (T3),
 screen size detection (T4), grid geometry (T5), macOS launcher (T6),
-and Linux launcher (T7)."""
+Linux launcher (T7), and Windows launcher (T8)."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from termgrid import (
     get_screen_size,
     launch_linux,
     launch_macos,
+    launch_windows,
     main,
     parse_args,
     parse_layout,
@@ -575,3 +576,140 @@ class TestLaunchLinux:
         launch_linux(tiles, False, None, "/tmp")
         # sleep called once per tile (0.8s each)
         assert mock_sleep.call_count == 2
+
+
+class TestLaunchWindows:
+    """Tests for Windows launcher (T8)."""
+
+    def _make_mock_ctypes(self, target_title="termgrid-0-0"):
+        """Create a mock ctypes module with windll.user32 methods."""
+        mock_ctypes = MagicMock()
+        mock_user32 = mock_ctypes.windll.user32
+
+        # Make EnumWindows call the callback with a fake hwnd
+        def enum_windows_side_effect(callback, lparam):
+            callback(12345, 0)
+            return True
+
+        mock_user32.EnumWindows.side_effect = enum_windows_side_effect
+        mock_user32.GetWindowTextLengthW.return_value = 20
+        mock_user32.GetWindowTextW = MagicMock()
+
+        # Use a real simple class for c_void_p so .value works naturally
+        class FakeVoidP:
+            def __init__(self, val=0):
+                self.value = val
+
+        mock_ctypes.c_void_p = FakeVoidP
+        mock_ctypes.c_bool = int
+        mock_ctypes.create_unicode_buffer = MagicMock(
+            return_value=MagicMock(value=target_title)
+        )
+
+        # WINFUNCTYPE returns a decorator that returns the function as-is
+        mock_ctypes.WINFUNCTYPE = MagicMock(return_value=lambda f: f)
+
+        return mock_ctypes
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_ctypes_unavailable_raises(self, mock_popen, mock_sleep):
+        """RuntimeError when ctypes.windll is unavailable (non-Windows)."""
+        with patch.dict("sys.modules", {"ctypes": None, "ctypes.wintypes": None}):
+            with pytest.raises(RuntimeError, match="ctypes.windll unavailable"):
+                launch_windows([(0, 0, 100, 100)], False, None, "C:\\tmp")
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_launches_correct_number_of_windows(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes()
+        # create_unicode_buffer must return a title that matches any "termgrid-*" pattern
+        call_count = {"n": 0}
+        titles = ["termgrid-0-0", "termgrid-964-0"]
+
+        def dynamic_buf(size):
+            title = titles[min(call_count["n"], len(titles) - 1)]
+            call_count["n"] += 1
+            return MagicMock(value=title)
+
+        mock_ctypes.create_unicode_buffer = dynamic_buf
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(0, 0, 960, 1080), (964, 0, 960, 1080)]
+            launch_windows(tiles, False, None, "C:\\tmp")
+        assert mock_popen.call_count == 2
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_calls_powershell(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes()
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(0, 0, 100, 100)]
+            launch_windows(tiles, False, None, "C:\\tmp")
+        cmd = mock_popen.call_args[0][0]
+        assert cmd[0] == "powershell.exe"
+        assert "-NoExit" in cmd
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_create_new_console_flag(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes()
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(0, 0, 100, 100)]
+            launch_windows(tiles, False, None, "C:\\tmp")
+        assert mock_popen.call_args[1]["creationflags"] == 0x00000010
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_sets_dpi_aware(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes()
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(0, 0, 100, 100)]
+            launch_windows(tiles, False, None, "C:\\tmp")
+        mock_ctypes.windll.user32.SetProcessDPIAware.assert_called_once()
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_ssh_command_in_powershell(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes()
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(0, 0, 100, 100)]
+            launch_windows(tiles, True, "user@host", "/app")
+        cmd = mock_popen.call_args[0][0]
+        ps_cmd = cmd[3]  # -Command argument
+        assert "ssh user@host" in ps_cmd
+        assert "cd /app" in ps_cmd
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.Popen")
+    def test_sets_unique_window_title(self, mock_popen, mock_sleep):
+        mock_ctypes = self._make_mock_ctypes(target_title="termgrid-50-100")
+        with patch.dict(
+            "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
+        ):
+            tiles = [(50, 100, 800, 600)]
+            launch_windows(tiles, False, None, "C:\\tmp")
+        cmd = mock_popen.call_args[0][0]
+        ps_cmd = cmd[3]
+        assert "termgrid-50-100" in ps_cmd
+
+    @patch("termgrid.platform.system", return_value="Windows")
+    @patch("termgrid.launch_windows")
+    def test_main_calls_windows_launcher(self, mock_launch, _mock_sys):
+        with patch("termgrid.get_screen_size", return_value=(1920, 1040)):
+            main(["2", "user@host:/app"])
+        mock_launch.assert_called_once()
+        args = mock_launch.call_args[0]
+        assert len(args[0]) == 2  # 2 tiles
+        assert args[1] is True  # is_remote
+        assert args[2] == "user@host"
+        assert args[3] == "/app"
