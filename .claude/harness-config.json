@@ -1,0 +1,14 @@
+{
+  "harness_level": "autonomy",
+  "max_iterations": 20,
+  "checkpoint_commits": true,
+  "if_blocked": "stop",
+  "verification": {
+    "require_tests_pass": true,
+    "require_lint_pass": true
+  },
+  "budget": {
+    "per_run_tokens": null,
+    "warn_at_percent": 80
+  }
+}

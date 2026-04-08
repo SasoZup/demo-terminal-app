@@ -1,0 +1,210 @@
+
+Generating project files...
+
+Generated files
+├── + .cc-rig.json
+├── + .claude/.cc-rig-manifest.json
+├── + .claude/agents/architect.md
+├── + .claude/agents/build-fixer.md
+├── + .claude/agents/code-reviewer.md
+├── + .claude/agents/e2e-runner.md
+├── + .claude/agents/explorer.md
+├── + .claude/agents/python-reviewer.md
+├── + .claude/agents/refactorer.md
+├── + .claude/agents/test-writer.md
+├── + .claude/commands/assumptions.md
+├── + .claude/commands/fix-issue.md
+├── + .claude/commands/health.md
+├── + .claude/commands/learn.md
+├── + .claude/commands/plan.md
+├── + .claude/commands/refactor.md
+├── + .claude/commands/remember.md
+├── + .claude/commands/research.md
+├── + .claude/commands/review.md
+├── + .claude/commands/session-health.md
+├── + .claude/commands/test.md
+├── + .claude/harness-config.json
+├── + .claude/hooks/block-env.sh
+├── + .claude/hooks/block-main.sh
+├── + .claude/hooks/block-rm-rf.sh
+├── + .claude/hooks/budget-reminder.sh
+├── + .claude/hooks/commit-gate.sh
+├── + .claude/hooks/context-survival.sh
+├── + .claude/hooks/format.sh
+├── + .claude/hooks/init-sh.sh
+├── + .claude/hooks/lint.sh
+├── + .claude/hooks/memory-precompact.sh
+├── + .claude/hooks/session-context.sh
+├── + .claude/hooks/session-tasks.sh
+├── + .claude/hooks/session-telemetry.sh
+├── + .claude/hooks/stop-validator.sh
+├── + .claude/hooks/typecheck.sh
+├── + .claude/settings.json
+├── + .claude/settings.local.json
+├── + .claude/skills/desloppify/SKILL.md
+├── + .claude/skills/dockerfile-generator/SKILL.md
+├── + .claude/skills/dockerfile-generator/examples/example.dockerignore
+├── + .claude/skills/dockerfile-generator/examples/golang-distroless.Dockerfile
+├── + .claude/skills/dockerfile-generator/examples/java-springboot.Dockerfile
+├── + .claude/skills/dockerfile-generator/examples/nextjs-production.Dockerfile
+├── + .claude/skills/dockerfile-generator/examples/nodejs-multistage.Dockerfile
+├── + .claude/skills/dockerfile-generator/examples/python-fastapi.Dockerfile
+├── + .claude/skills/dockerfile-generator/references/language_specific_guides.md
+├── + .claude/skills/dockerfile-generator/references/multistage_builds.md
+├── + .claude/skills/dockerfile-generator/references/optimization_patterns.md
+├── + .claude/skills/dockerfile-generator/references/security_best_practices.md
+├── + .claude/skills/dockerfile-generator/scripts/generate_dockerignore.sh
+├── + .claude/skills/dockerfile-generator/scripts/generate_golang.sh
+├── + .claude/skills/dockerfile-generator/scripts/generate_java.sh
+├── + .claude/skills/dockerfile-generator/scripts/generate_nodejs.sh
+├── + .claude/skills/dockerfile-generator/scripts/generate_python.sh
+├── + .claude/skills/dockerfile-generator/scripts/test_generator.sh
+├── + .claude/skills/ecc-python-patterns/SKILL.md
+├── + .claude/skills/ecc-python-testing/SKILL.md
+├── + .claude/skills/finishing-a-development-branch/SKILL.md
+├── + .claude/skills/github-actions-generator/SKILL.md
+├── + .claude/skills/github-actions-generator/assets/templates/workflow/basic_workflow.yml
+├── + .claude/skills/github-actions-generator/assets/templates/workflow/reusable_workflow.yml
+├── + .claude/skills/github-actions-generator/examples/README.md
+├── + .claude/skills/github-actions-generator/examples/actions/setup-node-cached/action.yml
+├── + .claude/skills/github-actions-generator/examples/caching/docker-buildkit.yml
+├── + .claude/skills/github-actions-generator/examples/security/dependency-review.yml
+├── + .claude/skills/github-actions-generator/examples/security/sbom-attestation.yml
+├── + .claude/skills/github-actions-generator/examples/triggers/chatops-commands.yml
+├── + .claude/skills/github-actions-generator/examples/triggers/repository-dispatch.yml
+├── + .claude/skills/github-actions-generator/examples/triggers/workflow-orchestration.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/docker-build-push.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/go-ci.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/monorepo-ci.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/multi-environment-deploy.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/nodejs-ci.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/python-ci.yml
+├── + .claude/skills/github-actions-generator/examples/workflows/scheduled-tasks.yml
+├── + .claude/skills/github-actions-generator/references/advanced-triggers.md
+├── + .claude/skills/github-actions-generator/references/best-practices.md
+├── + .claude/skills/github-actions-generator/references/common-actions.md
+├── + .claude/skills/github-actions-generator/references/custom-actions.md
+├── + .claude/skills/github-actions-generator/references/expressions-and-contexts.md
+├── + .claude/skills/github-actions-generator/references/modern-features.md
+├── + .claude/skills/github-actions-generator/scripts/test_generator.sh
+├── + .claude/skills/insecure-defaults/SKILL.md
+├── + .claude/skills/modern-python/SKILL.md
+├── + .claude/skills/owasp-security/SKILL.md
+├── + .claude/skills/planetscale-postgresql/SKILL.md
+├── + .claude/skills/planetscale-postgresql/references/backup-recovery.md
+├── + .claude/skills/planetscale-postgresql/references/index-optimization.md
+├── + .claude/skills/planetscale-postgresql/references/indexing.md
+├── + .claude/skills/planetscale-postgresql/references/memory-management-ops.md
+├── + .claude/skills/planetscale-postgresql/references/monitoring.md
+├── + .claude/skills/planetscale-postgresql/references/mvcc-transactions.md
+├── + .claude/skills/planetscale-postgresql/references/mvcc-vacuum.md
+├── + .claude/skills/planetscale-postgresql/references/optimization-checklist.md
+├── + .claude/skills/planetscale-postgresql/references/partitioning.md
+├── + .claude/skills/planetscale-postgresql/references/pgbouncer-configuration.md
+├── + .claude/skills/planetscale-postgresql/references/process-architecture.md
+├── + .claude/skills/planetscale-postgresql/references/ps-cli-api-insights.md
+├── + .claude/skills/planetscale-postgresql/references/ps-cli-commands.md
+├── + .claude/skills/planetscale-postgresql/references/ps-connection-pooling.md
+├── + .claude/skills/planetscale-postgresql/references/ps-connections.md
+├── + .claude/skills/planetscale-postgresql/references/ps-extensions.md
+├── + .claude/skills/planetscale-postgresql/references/ps-insights.md
+├── + .claude/skills/planetscale-postgresql/references/query-patterns.md
+├── + .claude/skills/planetscale-postgresql/references/replication.md
+├── + .claude/skills/planetscale-postgresql/references/schema-design.md
+├── + .claude/skills/planetscale-postgresql/references/storage-layout.md
+├── + .claude/skills/planetscale-postgresql/references/wal-operations.md
+├── + .claude/skills/project-patterns/SKILL.md
+├── + .claude/skills/property-based-testing/SKILL.md
+├── + .claude/skills/receiving-code-review/SKILL.md
+├── + .claude/skills/requesting-code-review/SKILL.md
+├── + .claude/skills/requesting-code-review/code-reviewer.md
+├── + .claude/skills/supabase-postgres-best-practices/SKILL.md
+├── + .claude/skills/supabase-postgres-best-practices/references/_contributing.md
+├── + .claude/skills/supabase-postgres-best-practices/references/_sections.md
+├── + .claude/skills/supabase-postgres-best-practices/references/_template.md
+├── + .claude/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md
+├── + .claude/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md
+├── + .claude/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md
+├── + .claude/skills/supabase-postgres-best-practices/references/conn-limits.md
+├── + .claude/skills/supabase-postgres-best-practices/references/conn-pooling.md
+├── + .claude/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md
+├── + .claude/skills/supabase-postgres-best-practices/references/data-batch-inserts.md
+├── + .claude/skills/supabase-postgres-best-practices/references/data-n-plus-one.md
+├── + .claude/skills/supabase-postgres-best-practices/references/data-pagination.md
+├── + .claude/skills/supabase-postgres-best-practices/references/data-upsert.md
+├── + .claude/skills/supabase-postgres-best-practices/references/lock-advisory.md
+├── + .claude/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md
+├── + .claude/skills/supabase-postgres-best-practices/references/lock-short-transactions.md
+├── + .claude/skills/supabase-postgres-best-practices/references/lock-skip-locked.md
+├── + .claude/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md
+├── + .claude/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md
+├── + .claude/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md
+├── + .claude/skills/supabase-postgres-best-practices/references/query-composite-indexes.md
+├── + .claude/skills/supabase-postgres-best-practices/references/query-covering-indexes.md
+├── + .claude/skills/supabase-postgres-best-practices/references/query-index-types.md
+├── + .claude/skills/supabase-postgres-best-practices/references/query-missing-indexes.md
+├── + .claude/skills/supabase-postgres-best-practices/references/query-partial-indexes.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-constraints.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-data-types.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-partitioning.md
+├── + .claude/skills/supabase-postgres-best-practices/references/schema-primary-keys.md
+├── + .claude/skills/supabase-postgres-best-practices/references/security-privileges.md
+├── + .claude/skills/supabase-postgres-best-practices/references/security-rls-basics.md
+├── + .claude/skills/supabase-postgres-best-practices/references/security-rls-performance.md
+├── + .claude/skills/webapp-testing/SKILL.md
+├── + .mcp.json
+├── + CLAUDE.local.md
+├── + CLAUDE.md
+├── + PROMPT.md
+├── + agent_docs/architecture.md
+├── + agent_docs/cache-friendly-workflow.md
+├── + agent_docs/conventions.md
+├── + agent_docs/deployment.md
+├── + agent_docs/harness.md
+├── + agent_docs/testing.md
+├── + claude-progress.txt
+├── + loop.sh
+├── + memory/MEMORY-README.md
+├── + memory/decisions.md
+├── + memory/gotchas.md
+├── + memory/patterns.md
+├── + memory/people.md
+├── + memory/session-log.md
+└── + tasks/todo.md
+
+
+  171 files generated.
+
+
+Validating output...
+  ! CLAUDE.md has 127 lines (target: 95)
+  ! Placeholder content found: FILL IN
+  + All checks passed.
+
+  Config saved: /Users/bostjan/.cc-rig/configs/unnamed.json
+
+Needs your attention
+
+  ! .mcp.json — add credentials for: postgres
+  ! .claude/skills/project-patterns/SKILL.md — add your team's conventions
+
+
+Done!
+
+  Output: /Users/bostjan/Projects/harness-demo-app
+  Config: /Users/bostjan/Projects/harness-demo-app/.cc-rig.json
+
+  Next steps:
+    cd /Users/bostjan/Projects/harness-demo-app
+    git add .claude/ CLAUDE.md .mcp.json .cc-rig.json && git commit -m 'Add Claude Code config'
+    claude          # start Claude Code
+    cc-rig doctor   # check project health
+
+  Memory files (memory/) accumulate project knowledge over time and are preserved during clean if you've edited them.
+
+  15 skills auto-installed for your stack. Manage with: cc-rig skills list | cc-rig skills catalog
+
+  Share with teammates:
+    cc-rig init --config .cc-rig.json

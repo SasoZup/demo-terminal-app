@@ -1,0 +1,878 @@
+{
+  "cc_rig_version": "2.4.1",
+  "template_preset": "fastapi",
+  "workflow_preset": "standard",
+  "files": [
+    ".cc-rig.json",
+    ".claude/.cc-rig-manifest.json",
+    ".claude/agents/architect.md",
+    ".claude/agents/build-fixer.md",
+    ".claude/agents/code-reviewer.md",
+    ".claude/agents/e2e-runner.md",
+    ".claude/agents/explorer.md",
+    ".claude/agents/python-reviewer.md",
+    ".claude/agents/refactorer.md",
+    ".claude/agents/test-writer.md",
+    ".claude/commands/assumptions.md",
+    ".claude/commands/fix-issue.md",
+    ".claude/commands/health.md",
+    ".claude/commands/learn.md",
+    ".claude/commands/plan.md",
+    ".claude/commands/refactor.md",
+    ".claude/commands/remember.md",
+    ".claude/commands/research.md",
+    ".claude/commands/review.md",
+    ".claude/commands/session-health.md",
+    ".claude/commands/test.md",
+    ".claude/harness-config.json",
+    ".claude/hooks/block-env.sh",
+    ".claude/hooks/block-main.sh",
+    ".claude/hooks/block-rm-rf.sh",
+    ".claude/hooks/budget-reminder.sh",
+    ".claude/hooks/commit-gate.sh",
+    ".claude/hooks/context-survival.sh",
+    ".claude/hooks/format.sh",
+    ".claude/hooks/init-sh.sh",
+    ".claude/hooks/lint.sh",
+    ".claude/hooks/memory-precompact.sh",
+    ".claude/hooks/session-context.sh",
+    ".claude/hooks/session-tasks.sh",
+    ".claude/hooks/session-telemetry.sh",
+    ".claude/hooks/stop-validator.sh",
+    ".claude/hooks/typecheck.sh",
+    ".claude/settings.json",
+    ".claude/settings.local.json",
+    ".claude/skills/desloppify/SKILL.md",
+    ".claude/skills/dockerfile-generator/SKILL.md",
+    ".claude/skills/dockerfile-generator/examples/example.dockerignore",
+    ".claude/skills/dockerfile-generator/examples/golang-distroless.Dockerfile",
+    ".claude/skills/dockerfile-generator/examples/java-springboot.Dockerfile",
+    ".claude/skills/dockerfile-generator/examples/nextjs-production.Dockerfile",
+    ".claude/skills/dockerfile-generator/examples/nodejs-multistage.Dockerfile",
+    ".claude/skills/dockerfile-generator/examples/python-fastapi.Dockerfile",
+    ".claude/skills/dockerfile-generator/references/language_specific_guides.md",
+    ".claude/skills/dockerfile-generator/references/multistage_builds.md",
+    ".claude/skills/dockerfile-generator/references/optimization_patterns.md",
+    ".claude/skills/dockerfile-generator/references/security_best_practices.md",
+    ".claude/skills/dockerfile-generator/scripts/generate_dockerignore.sh",
+    ".claude/skills/dockerfile-generator/scripts/generate_golang.sh",
+    ".claude/skills/dockerfile-generator/scripts/generate_java.sh",
+    ".claude/skills/dockerfile-generator/scripts/generate_nodejs.sh",
+    ".claude/skills/dockerfile-generator/scripts/generate_python.sh",
+    ".claude/skills/dockerfile-generator/scripts/test_generator.sh",
+    ".claude/skills/ecc-python-patterns/SKILL.md",
+    ".claude/skills/ecc-python-testing/SKILL.md",
+    ".claude/skills/finishing-a-development-branch/SKILL.md",
+    ".claude/skills/github-actions-generator/SKILL.md",
+    ".claude/skills/github-actions-generator/assets/templates/workflow/basic_workflow.yml",
+    ".claude/skills/github-actions-generator/assets/templates/workflow/reusable_workflow.yml",
+    ".claude/skills/github-actions-generator/examples/README.md",
+    ".claude/skills/github-actions-generator/examples/actions/setup-node-cached/action.yml",
+    ".claude/skills/github-actions-generator/examples/caching/docker-buildkit.yml",
+    ".claude/skills/github-actions-generator/examples/security/dependency-review.yml",
+    ".claude/skills/github-actions-generator/examples/security/sbom-attestation.yml",
+    ".claude/skills/github-actions-generator/examples/triggers/chatops-commands.yml",
+    ".claude/skills/github-actions-generator/examples/triggers/repository-dispatch.yml",
+    ".claude/skills/github-actions-generator/examples/triggers/workflow-orchestration.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/docker-build-push.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/go-ci.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/monorepo-ci.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/multi-environment-deploy.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/nodejs-ci.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/python-ci.yml",
+    ".claude/skills/github-actions-generator/examples/workflows/scheduled-tasks.yml",
+    ".claude/skills/github-actions-generator/references/advanced-triggers.md",
+    ".claude/skills/github-actions-generator/references/best-practices.md",
+    ".claude/skills/github-actions-generator/references/common-actions.md",
+    ".claude/skills/github-actions-generator/references/custom-actions.md",
+    ".claude/skills/github-actions-generator/references/expressions-and-contexts.md",
+    ".claude/skills/github-actions-generator/references/modern-features.md",
+    ".claude/skills/github-actions-generator/scripts/test_generator.sh",
+    ".claude/skills/insecure-defaults/SKILL.md",
+    ".claude/skills/modern-python/SKILL.md",
+    ".claude/skills/owasp-security/SKILL.md",
+    ".claude/skills/planetscale-postgresql/SKILL.md",
+    ".claude/skills/planetscale-postgresql/references/backup-recovery.md",
+    ".claude/skills/planetscale-postgresql/references/index-optimization.md",
+    ".claude/skills/planetscale-postgresql/references/indexing.md",
+    ".claude/skills/planetscale-postgresql/references/memory-management-ops.md",
+    ".claude/skills/planetscale-postgresql/references/monitoring.md",
+    ".claude/skills/planetscale-postgresql/references/mvcc-transactions.md",
+    ".claude/skills/planetscale-postgresql/references/mvcc-vacuum.md",
+    ".claude/skills/planetscale-postgresql/references/optimization-checklist.md",
+    ".claude/skills/planetscale-postgresql/references/partitioning.md",
+    ".claude/skills/planetscale-postgresql/references/pgbouncer-configuration.md",
+    ".claude/skills/planetscale-postgresql/references/process-architecture.md",
+    ".claude/skills/planetscale-postgresql/references/ps-cli-api-insights.md",
+    ".claude/skills/planetscale-postgresql/references/ps-cli-commands.md",
+    ".claude/skills/planetscale-postgresql/references/ps-connection-pooling.md",
+    ".claude/skills/planetscale-postgresql/references/ps-connections.md",
+    ".claude/skills/planetscale-postgresql/references/ps-extensions.md",
+    ".claude/skills/planetscale-postgresql/references/ps-insights.md",
+    ".claude/skills/planetscale-postgresql/references/query-patterns.md",
+    ".claude/skills/planetscale-postgresql/references/replication.md",
+    ".claude/skills/planetscale-postgresql/references/schema-design.md",
+    ".claude/skills/planetscale-postgresql/references/storage-layout.md",
+    ".claude/skills/planetscale-postgresql/references/wal-operations.md",
+    ".claude/skills/project-patterns/SKILL.md",
+    ".claude/skills/property-based-testing/SKILL.md",
+    ".claude/skills/receiving-code-review/SKILL.md",
+    ".claude/skills/requesting-code-review/SKILL.md",
+    ".claude/skills/requesting-code-review/code-reviewer.md",
+    ".claude/skills/supabase-postgres-best-practices/SKILL.md",
+    ".claude/skills/supabase-postgres-best-practices/references/_contributing.md",
+    ".claude/skills/supabase-postgres-best-practices/references/_sections.md",
+    ".claude/skills/supabase-postgres-best-practices/references/_template.md",
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md",
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md",
+    ".claude/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md",
+    ".claude/skills/supabase-postgres-best-practices/references/conn-limits.md",
+    ".claude/skills/supabase-postgres-best-practices/references/conn-pooling.md",
+    ".claude/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md",
+    ".claude/skills/supabase-postgres-best-practices/references/data-batch-inserts.md",
+    ".claude/skills/supabase-postgres-best-practices/references/data-n-plus-one.md",
+    ".claude/skills/supabase-postgres-best-practices/references/data-pagination.md",
+    ".claude/skills/supabase-postgres-best-practices/references/data-upsert.md",
+    ".claude/skills/supabase-postgres-best-practices/references/lock-advisory.md",
+    ".claude/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md",
+    ".claude/skills/supabase-postgres-best-practices/references/lock-short-transactions.md",
+    ".claude/skills/supabase-postgres-best-practices/references/lock-skip-locked.md",
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md",
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md",
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md",
+    ".claude/skills/supabase-postgres-best-practices/references/query-composite-indexes.md",
+    ".claude/skills/supabase-postgres-best-practices/references/query-covering-indexes.md",
+    ".claude/skills/supabase-postgres-best-practices/references/query-index-types.md",
+    ".claude/skills/supabase-postgres-best-practices/references/query-missing-indexes.md",
+    ".claude/skills/supabase-postgres-best-practices/references/query-partial-indexes.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-constraints.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-data-types.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-partitioning.md",
+    ".claude/skills/supabase-postgres-best-practices/references/schema-primary-keys.md",
+    ".claude/skills/supabase-postgres-best-practices/references/security-privileges.md",
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-basics.md",
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-performance.md",
+    ".claude/skills/webapp-testing/SKILL.md",
+    ".mcp.json",
+    "CLAUDE.local.md",
+    "CLAUDE.md",
+    "PROMPT.md",
+    "agent_docs/architecture.md",
+    "agent_docs/cache-friendly-workflow.md",
+    "agent_docs/conventions.md",
+    "agent_docs/deployment.md",
+    "agent_docs/harness.md",
+    "agent_docs/testing.md",
+    "claude-progress.txt",
+    "loop.sh",
+    "memory/MEMORY-README.md",
+    "memory/decisions.md",
+    "memory/gotchas.md",
+    "memory/patterns.md",
+    "memory/people.md",
+    "memory/session-log.md",
+    "tasks/todo.md"
+  ],
+  "file_metadata": {
+    "CLAUDE.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "38c01af93940c04d5896118cc7ae61daf1a2f4f90379a459d3acd97406440eed"
+    },
+    ".claude/hooks/format.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/lint.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/typecheck.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/block-rm-rf.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/block-env.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/block-main.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/session-context.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/stop-validator.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/memory-precompact.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/budget-reminder.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/session-tasks.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/commit-gate.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/context-survival.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/session-telemetry.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/settings.json": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/code-reviewer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/test-writer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/explorer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/architect.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/refactorer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/python-reviewer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/build-fixer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/agents/e2e-runner.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/fix-issue.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/review.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/test.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/plan.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/research.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/learn.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/assumptions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/remember.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/refactor.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/modern-python/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/property-based-testing/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/webapp-testing/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_contributing.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_sections.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/_template.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-full-text-search.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/advanced-jsonb-indexing.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-idle-timeout.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-limits.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-pooling.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/conn-prepared-statements.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-batch-inserts.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-n-plus-one.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-pagination.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/data-upsert.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-advisory.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-deadlock-prevention.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-short-transactions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/lock-skip-locked.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-explain-analyze.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-pg-stat-statements.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/monitor-vacuum-analyze.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-composite-indexes.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-covering-indexes.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-index-types.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-missing-indexes.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/query-partial-indexes.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-constraints.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-data-types.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-foreign-key-indexes.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-lowercase-identifiers.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-partitioning.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/schema-primary-keys.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-privileges.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-basics.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/supabase-postgres-best-practices/references/security-rls-performance.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/backup-recovery.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/index-optimization.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/indexing.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/memory-management-ops.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/monitoring.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/mvcc-transactions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/mvcc-vacuum.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/optimization-checklist.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/partitioning.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/pgbouncer-configuration.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/process-architecture.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-cli-api-insights.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-cli-commands.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-connection-pooling.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-connections.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-extensions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/ps-insights.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/query-patterns.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/replication.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/schema-design.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/storage-layout.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/planetscale-postgresql/references/wal-operations.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/assets/templates/workflow/basic_workflow.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/assets/templates/workflow/reusable_workflow.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/README.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/actions/setup-node-cached/action.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/caching/docker-buildkit.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/security/dependency-review.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/security/sbom-attestation.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/triggers/chatops-commands.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/triggers/repository-dispatch.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/triggers/workflow-orchestration.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/docker-build-push.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/go-ci.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/monorepo-ci.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/multi-environment-deploy.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/nodejs-ci.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/python-ci.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/examples/workflows/scheduled-tasks.yml": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/advanced-triggers.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/best-practices.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/common-actions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/custom-actions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/expressions-and-contexts.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/references/modern-features.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/github-actions-generator/scripts/test_generator.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/example.dockerignore": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/golang-distroless.Dockerfile": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/java-springboot.Dockerfile": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/nextjs-production.Dockerfile": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/nodejs-multistage.Dockerfile": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/examples/python-fastapi.Dockerfile": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/references/language_specific_guides.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/references/multistage_builds.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/references/optimization_patterns.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/references/security_best_practices.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/generate_dockerignore.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/generate_golang.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/generate_java.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/generate_nodejs.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/generate_python.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/dockerfile-generator/scripts/test_generator.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/ecc-python-patterns/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/ecc-python-testing/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/owasp-security/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/insecure-defaults/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/requesting-code-review/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/requesting-code-review/code-reviewer.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/receiving-code-review/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/finishing-a-development-branch/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/desloppify/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/skills/project-patterns/SKILL.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/architecture.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/conventions.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/testing.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/deployment.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/cache-friendly-workflow.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "memory/decisions.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "85d20405953051312a799a9d2ccbb24cffa502d4f6cf68380f768c2bb342ed58"
+    },
+    "memory/patterns.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "d9b5f16911aa44442a4fd41508416524c3edce8abcf7027de4efca5f9be1abe0"
+    },
+    "memory/gotchas.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "04455f696f52a4397b99396125cd665eb33006ed1304e3e7c736c7067c055b9b"
+    },
+    "memory/people.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "967614db68a31684533e830cc546416e2208ebb7ae649b5fa4c42a557359a060"
+    },
+    "memory/session-log.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "df4ee7161680300fcd4f578edb882a85c02d7ff6e1174c09ebff6e71d63691fc"
+    },
+    "memory/MEMORY-README.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "c7099c3e6c3cf70c311cf5570f3b14f6031c2c0a9c80811d7d069afc0d4dcd59"
+    },
+    ".mcp.json": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "tasks/todo.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "agent_docs/harness.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/hooks/init-sh.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "PROMPT.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "claude-progress.txt": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    "loop.sh": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/harness-config.json": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/health.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/commands/session-health.md": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".cc-rig.json": {
+      "pre_existed": false,
+      "backed_up": false
+    },
+    ".claude/settings.local.json": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "270c86fe9ba6d7d71e376606488c48ee1563ed261ba3798c21fdedf220731a2f"
+    },
+    "CLAUDE.local.md": {
+      "pre_existed": false,
+      "backed_up": false,
+      "preserve_on_clean": true,
+      "content_hash": "a9750e144993395dbc33e66a230ddb69f9a7b52d55dcc4257676265f3189d807"
+    }
+  }
+}
