@@ -1,5 +1,5 @@
 """Tests for termgrid CLI parsing (T1), layout parsing (T2), target parsing (T3),
-and screen size detection (T4)."""
+screen size detection (T4), grid geometry (T5), and macOS launcher (T6)."""
 
 from __future__ import annotations
 
@@ -9,8 +9,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from termgrid import (
+    GAP,
     _TASKBAR_OFFSETS,
+    _build_cd_command,
+    calculate_grid,
     get_screen_size,
+    launch_macos,
     main,
     parse_args,
     parse_layout,
@@ -220,6 +224,80 @@ class TestGetScreenSize:
         assert h == 1080  # No offset for unknown platform
 
 
+class TestCalculateGrid:
+    """Tests for grid geometry calculator (T5)."""
+
+    def test_single_tile_fills_screen(self):
+        tiles = calculate_grid(1, 1, 1920, 1080)
+        assert len(tiles) == 1
+        x, y, w, h = tiles[0]
+        assert (x, y) == (0, 0)
+        assert w == 1920
+        assert h == 1080
+
+    def test_two_cols_one_row(self):
+        tiles = calculate_grid(2, 1, 1920, 1080)
+        assert len(tiles) == 2
+        x0, y0, w0, h0 = tiles[0]
+        x1, y1, w1, h1 = tiles[1]
+        assert (x0, y0) == (0, 0)
+        assert h0 == 1080
+        assert w0 == (1920 - GAP) // 2
+        assert x1 == w0 + GAP
+        assert y1 == 0
+        assert w1 == w0
+
+    def test_three_by_two_grid(self):
+        tiles = calculate_grid(3, 2, 1920, 1080)
+        assert len(tiles) == 6
+        # First tile at origin
+        assert tiles[0][:2] == (0, 0)
+        # Last tile (col=2, row=1) offset correctly
+        tile_w = (1920 - GAP * 2) // 3
+        tile_h = (1080 - GAP) // 2
+        expected_x = 2 * (tile_w + GAP)
+        expected_y = 1 * (tile_h + GAP)
+        assert tiles[5] == (expected_x, expected_y, tile_w, tile_h)
+
+    def test_tiles_have_correct_count(self):
+        tiles = calculate_grid(4, 3, 2560, 1440)
+        assert len(tiles) == 12
+
+    def test_no_overlap(self):
+        tiles = calculate_grid(3, 3, 900, 900)
+        for i, (x1, y1, w1, h1) in enumerate(tiles):
+            for j, (x2, y2, w2, h2) in enumerate(tiles):
+                if i >= j:
+                    continue
+                # No horizontal overlap or no vertical overlap
+                assert (
+                    x1 + w1 <= x2 or x2 + w2 <= x1 or y1 + h1 <= y2 or y2 + h2 <= y1
+                ), f"Tiles {i} and {j} overlap"
+
+    def test_gap_between_adjacent_tiles(self):
+        tiles = calculate_grid(2, 2, 1000, 1000)
+        # Tiles [0] and [1] are horizontally adjacent (row 0)
+        x0, _, w0, _ = tiles[0]
+        x1, _, _, _ = tiles[1]
+        assert x1 - (x0 + w0) == GAP
+
+    def test_custom_gap(self):
+        tiles = calculate_grid(2, 1, 1000, 500, gap=10)
+        x0, _, w0, _ = tiles[0]
+        x1, _, _, _ = tiles[1]
+        assert x1 - (x0 + w0) == 10
+
+    def test_order_is_row_major(self):
+        """Tiles should be ordered row by row: (0,0), (1,0), (2,0), (0,1), ..."""
+        tiles = calculate_grid(3, 2, 900, 600)
+        # First row: x increases
+        assert tiles[0][0] < tiles[1][0] < tiles[2][0]
+        # All first-row tiles have same y
+        assert tiles[0][1] == tiles[1][1] == tiles[2][1]
+        # Second row starts at higher y
+        assert tiles[3][1] > tiles[0][1]
+
+
 class TestMain:
     """Tests for main entry point."""
 
@@ -240,13 +318,16 @@ class TestMain:
         assert "rows: 2" in output
         assert "path: /tmp" in output
         assert "screen: 1920x1042" in output
+        assert "tiles: 6" in output
         assert "dry_run: True" in output
+        assert "tile positions:" in output
+        assert "[0] x=0 y=0" in output
 
-    def test_normal_run_prints_config(self, capsys):
+    @patch("termgrid.platform.system", return_value="Darwin")
+    @patch("termgrid.launch_macos")
+    def test_normal_run_calls_launcher(self, mock_launch, _mock_sys):
         main(["2", "."])
-        output = capsys.readouterr().out
-        assert "layout: 2" in output
-        assert "grid: 2x1" in output
+        mock_launch.assert_called_once()
 
     def test_invalid_layout_exits(self, capsys):
         with pytest.raises(SystemExit) as exc_info:
@@ -276,3 +357,96 @@ class TestMain:
             assert exc_info.value.code == 1
             err = capsys.readouterr().err
             assert "no display" in err
+
+    @patch("termgrid.platform.system", return_value="Darwin")
+    @patch("termgrid.launch_macos")
+    def test_main_calls_macos_launcher(self, mock_launch, _mock_sys):
+        main(["2", "/tmp"])
+        mock_launch.assert_called_once()
+        args = mock_launch.call_args
+        tiles = args[0][0]
+        assert len(tiles) == 2
+        assert args[0][1] is False  # is_remote
+        assert args[0][2] is None  # user_host
+        assert args[0][3] == "/tmp"  # path
+
+    @patch("termgrid.platform.system", return_value="FakeOS")
+    def test_main_unsupported_platform_exits(self, _mock_sys, capsys):
+        with pytest.raises(SystemExit) as exc_info:
+            main(["2", "/tmp"])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "unsupported platform" in err
+
+
+class TestBuildCdCommand:
+    """Tests for _build_cd_command helper."""
+
+    def test_local_path(self):
+        cmd = _build_cd_command(False, None, "/tmp")
+        assert cmd == "cd /tmp"
+
+    def test_ssh_target(self):
+        cmd = _build_cd_command(True, "user@host", "/app")
+        assert cmd == 'ssh user@host -t "cd /app && $SHELL"'
+
+
+class TestLaunchMacos:
+    """Tests for macOS launcher (T6)."""
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_launches_correct_number_of_windows(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 960, 1080), (964, 0, 960, 1080)]
+        launch_macos(tiles, False, None, "/tmp")
+        assert mock_run.call_count == 2
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_applescript_contains_bounds(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 960, 540)]
+        launch_macos(tiles, False, None, "/tmp")
+        script_arg = mock_run.call_args[0][0][2]  # osascript -e <script>
+        assert "{0, 0, 960, 540}" in script_arg
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_applescript_contains_cd_for_local(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 100, 100)]
+        launch_macos(tiles, False, None, "/tmp")
+        script_arg = mock_run.call_args[0][0][2]
+        assert "cd /tmp" in script_arg
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_applescript_contains_ssh_for_remote(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 100, 100)]
+        launch_macos(tiles, True, "user@host", "/app")
+        script_arg = mock_run.call_args[0][0][2]
+        assert "ssh user@host" in script_arg
+        assert "cd /app" in script_arg
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_delay_between_windows(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 100, 100), (104, 0, 100, 100), (208, 0, 100, 100)]
+        launch_macos(tiles, False, None, "/tmp")
+        # Should sleep between tiles, not after the last one
+        assert mock_sleep.call_count == 2
+        mock_sleep.assert_called_with(0.5)
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_single_tile_no_delay(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 1920, 1080)]
+        launch_macos(tiles, False, None, "/tmp")
+        mock_sleep.assert_not_called()
+
+    @patch("termgrid.time.sleep")
+    @patch("termgrid.subprocess.run")
+    def test_calls_osascript(self, mock_run, mock_sleep):
+        tiles = [(0, 0, 100, 100)]
+        launch_macos(tiles, False, None, "/tmp")
+        cmd = mock_run.call_args[0][0]
+        assert cmd[0] == "osascript"
+        assert cmd[1] == "-e"

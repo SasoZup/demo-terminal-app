@@ -18,10 +18,13 @@ Track current tasks here. Claude reads this at session start.
 
 ### Phase 2: Screen & Grid
 - [x] T4: Add cross-platform screen size detection — `tkinter` for macOS/Linux, `ctypes.GetSystemMetrics` for Windows. Account for menu bar / taskbar offsets (~38px macOS, ~28px Linux, ~40px Windows). (priority: high)
-- [ ] T5: Add grid geometry calculator — given `(cols, rows, screen_w, screen_h)` return list of `(x, y, w, h)` rects with 4px gaps between tiles. Wire into `--dry-run` to print grid. (priority: high)
+- [x] T5: Add grid geometry calculator — given `(cols, rows, screen_w, screen_h)` return list of `(x, y, w, h)` rects with 4px gaps between tiles. Wire into `--dry-run` to print grid. (priority: high)
+
+### Blockers
+- [ ] BLOCKER: `.claude/hooks/commit-gate.sh` (line 16) and `.claude/hooks/lint.sh` (line 11) use bare `ruff` which is not on PATH — should be `python3 -m ruff check .`. Claude cannot edit these (sensitive files). User must fix manually to unblock commits. All code since T5 is staged but uncommitted. (priority: critical)
 
 ### Phase 3: Platform Launchers
-- [ ] T6: Add macOS launcher — AppleScript via `osascript`: `do script` + `delay 0.5` + `set bounds {x1,y1,x2,y2}`. Handle both `cd /path` and `ssh user@host -t "cd /path && $SHELL"`. (priority: high)
+- [x] T6: Add macOS launcher — AppleScript via `osascript`: `do script` + `delay 0.5` + `set bounds {x1,y1,x2,y2}`. Handle both `cd /path` and `ssh user@host -t "cd /path && $SHELL"`. (priority: high)
 - [ ] T7: Add Linux launcher — `gnome-terminal -- bash -c "cd ... && exec bash"` + `xdotool windowmove/windowsize` for positioning. Detect xdotool availability, handle Wayland via `GDK_BACKEND=x11`. (priority: high)
 - [ ] T8: Add Windows launcher — `subprocess.Popen(['powershell.exe', '-NoExit', ...], creationflags=CREATE_NEW_CONSOLE)`. Poll `EnumWindows` for HWND via ctypes. `MoveWindow` to position. Call `SetProcessDPIAware()` at startup. (priority: high)
 

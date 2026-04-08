@@ -9,3 +9,5 @@ Format: `[YYYY-MM-DD] <one-line summary of session>`
 [2026-04-08] Iter 2: Added parse_layout() to termgrid.py — "3"→(3,1), "3x2"→(3,2), rejects invalid. Marked T1+T2 done, 21 tests passing.
 [2026-04-08] Iter 3: Added parse_target() — detects SSH (user@host:/path) vs local path, validates local exists, expands ~. Integrated into main(). T3 done, 31 tests passing.
 [2026-04-08] Iter 4: Added get_screen_size() — tkinter for macOS/Linux, ctypes for Windows, per-platform taskbar offsets. Wired into main() config + dry-run output. T4 done, 39 tests passing.
+[2026-04-08] Iter 5: Added calculate_grid() — returns (x,y,w,h) rects with 4px gaps, row-major order. Wired into main() dry-run with tile positions. T5 done, 47 tests passing.
+[2026-04-08] Iter 6: Added launch_macos() — AppleScript via osascript, positions Terminal.app windows with bounds. _build_cd_command() for local/SSH. main() dispatches on Darwin. T6 done, 58 tests passing. Commit blocked by hook (ruff not on PATH).

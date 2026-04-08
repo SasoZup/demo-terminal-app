@@ -11,9 +11,12 @@ import argparse
 import os
 import platform
 import re
+import subprocess
 import sys
+import time
 
 MAX_GRID = 10
+GAP = 4  # Pixels between tiles.
 
 # Taskbar / menu bar offsets per platform (pixels).
 _TASKBAR_OFFSETS: dict[str, tuple[int, int]] = {
@@ -67,6 +70,32 @@ def get_screen_size() -> tuple[int, int]:
     return usable_w, usable_h
 
 
+def calculate_grid(
+    cols: int,
+    rows: int,
+    screen_w: int,
+    screen_h: int,
+    gap: int = GAP,
+) -> list[tuple[int, int, int, int]]:
+    """Return a list of (x, y, w, h) rects for a cols×rows grid.
+
+    Tiles are distributed evenly across *screen_w* × *screen_h* with
+    *gap* pixels of spacing between adjacent tiles (not on the outer edges).
+    """
+    total_gap_x = gap * (cols - 1)
+    total_gap_y = gap * (rows - 1)
+    tile_w = (screen_w - total_gap_x) // cols
+    tile_h = (screen_h - total_gap_y) // rows
+
+    rects: list[tuple[int, int, int, int]] = []
+    for row in range(rows):
+        for col in range(cols):
+            x = col * (tile_w + gap)
+            y = row * (tile_h + gap)
+            rects.append((x, y, tile_w, tile_h))
+    return rects
+
+
 def parse_layout(layout: str) -> tuple[int, int]:
     """Parse a layout string into (cols, rows).
 
@@ -111,6 +140,52 @@ def parse_target(directory: str) -> tuple[bool, str | None, str]:
     if not os.path.isdir(expanded):
         raise ValueError(f"Local directory does not exist: {directory}")
     return False, None, expanded
+
+
+def _build_cd_command(is_remote: bool, user_host: str | None, path: str) -> str:
+    """Build the shell command to run inside a terminal tile.
+
+    For local paths: ``cd /path``
+    For SSH targets: ``ssh user@host -t "cd /path && $SHELL"``
+    """
+    if is_remote:
+        return f'ssh {user_host} -t "cd {path} && $SHELL"'
+    return f"cd {path}"
+
+
+def launch_macos(
+    tiles: list[tuple[int, int, int, int]],
+    is_remote: bool,
+    user_host: str | None,
+    path: str,
+) -> None:
+    """Launch terminal tiles on macOS using AppleScript via osascript.
+
+    Each tile gets its own Terminal.app window, positioned and sized
+    to the tile rect. A short delay between windows allows Terminal
+    to settle before positioning.
+    """
+    cd_cmd = _build_cd_command(is_remote, user_host, path)
+
+    for i, (x, y, w, h) in enumerate(tiles):
+        # AppleScript bounds are {x1, y1, x2, y2}
+        x2 = x + w
+        y2 = y + h
+        script = (
+            'tell application "Terminal"\n'
+            f'  do script "{cd_cmd}"\n'
+            "  activate\n"
+            f"  set bounds of front window to {{{x}, {y}, {x2}, {y2}}}\n"
+            "end tell"
+        )
+        subprocess.run(
+            ["osascript", "-e", script],
+            check=True,
+            capture_output=True,
+        )
+        # Brief delay between windows to let Terminal settle
+        if i < len(tiles) - 1:
+            time.sleep(0.5)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -162,6 +237,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
+    tiles = calculate_grid(cols, rows, screen_w, screen_h)
+
     config = {
         "layout": args.layout,
         "grid": f"{cols}x{rows}",
@@ -171,6 +248,7 @@ def main(argv: list[str] | None = None) -> None:
         "user_host": user_host,
         "path": path,
         "screen": f"{screen_w}x{screen_h}",
+        "tiles": len(tiles),
         "dry_run": args.dry_run,
     }
 
@@ -178,11 +256,17 @@ def main(argv: list[str] | None = None) -> None:
         print("termgrid — parsed configuration:")
         for key, value in config.items():
             print(f"  {key}: {value}")
+        print("tile positions:")
+        for i, (x, y, w, h) in enumerate(tiles):
+            print(f"  [{i}] x={x} y={y} w={w} h={h}")
         sys.exit(0)
 
-    print("termgrid — parsed configuration:")
-    for key, value in config.items():
-        print(f"  {key}: {value}")
+    system = platform.system()
+    if system == "Darwin":
+        launch_macos(tiles, is_remote, user_host, path)
+    else:
+        print(f"Error: unsupported platform '{system}'", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
