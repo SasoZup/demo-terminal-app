@@ -25,3 +25,4 @@ iter=9 | tokens_in=31 tokens_out=6602 | cost=$0.7118 | cumulative=$5.1159
 iter=10 | task=T10 error handling & polish | status=DONE (uncommitted) | Added osascript check in launch_macos, powershell.exe check in launch_windows, RuntimeError/PermissionError/CalledProcessError handling in main(). 81 tests passing (4 new). Commit blocked by hook: ruff not on PATH. All T1-T10 code complete, staged.
 iter=10 | tokens_in=29 tokens_out=11626 | cost=$0.7935 | cumulative=$5.9094
 iter=11 | task=ALL COMPLETE | status=VERIFIED | All T1-T10 done and committed. 81 tests passing. No remaining tasks.
+iter=11 | tokens_in=9 tokens_out=1359 | cost=$0.1659 | cumulative=$6.0753
