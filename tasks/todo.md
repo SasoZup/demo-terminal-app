@@ -29,5 +29,5 @@ Track current tasks here. Claude reads this at session start.
 - [x] T8: Add Windows launcher — `subprocess.Popen(['powershell.exe', '-NoExit', ...], creationflags=CREATE_NEW_CONSOLE)`. Poll `EnumWindows` for HWND via ctypes. `MoveWindow` to position. Call `SetProcessDPIAware()` at startup. (priority: high)
 
 ### Phase 4: Integration & Polish
-- [ ] T9: Wire SSH support into all launchers — build command `ssh user@host -t "cd /path && $SHELL"`, pass to each platform launcher. Test with dry-run. (priority: medium)
+- [x] T9: Wire SSH support into all launchers — build command `ssh user@host -t "cd /path && $SHELL"`, pass to each platform launcher. Test with dry-run. (priority: medium)
 - [ ] T10: Error handling & polish — missing tools (xdotool, osascript), invalid paths, unsupported OS, permission errors. `--help` with usage examples. Graceful error messages. (priority: medium)

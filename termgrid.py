@@ -389,10 +389,13 @@ def main(argv: list[str] | None = None) -> None:
         "dry_run": args.dry_run,
     }
 
+    cmd = _build_cd_command(is_remote, user_host, path)
+
     if args.dry_run:
         print("termgrid — parsed configuration:")
         for key, value in config.items():
             print(f"  {key}: {value}")
+        print(f"  command: {cmd}")
         print("tile positions:")
         for i, (x, y, w, h) in enumerate(tiles):
             print(f"  [{i}] x={x} y={y} w={w} h={h}")

@@ -353,6 +353,14 @@ class TestMain:
         assert "is_remote: True" in output
         assert "user_host: user@host" in output
         assert "path: /app" in output
+        assert 'command: ssh user@host -t "cd /app && $SHELL"' in output
+
+    def test_dry_run_local_shows_cd_command(self, capsys):
+        with pytest.raises(SystemExit) as exc_info:
+            main(["2", "/tmp", "--dry-run"])
+        assert exc_info.value.code == 0
+        output = capsys.readouterr().out
+        assert "command: cd /tmp" in output
 
     def test_screen_error_exits(self, capsys):
         with patch("termgrid.get_screen_size", side_effect=RuntimeError("no display")):
