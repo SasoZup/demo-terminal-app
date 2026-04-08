@@ -401,6 +401,30 @@ class TestMain:
         err = capsys.readouterr().err
         assert "unsupported platform" in err
 
+    @patch("termgrid.platform.system", return_value="Darwin")
+    @patch(
+        "termgrid.launch_macos",
+        side_effect=RuntimeError("osascript not found"),
+    )
+    def test_launcher_runtime_error_exits(self, _mock_launch, _mock_sys, capsys):
+        with pytest.raises(SystemExit) as exc_info:
+            main(["2", "/tmp"])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "osascript not found" in err
+
+    @patch("termgrid.platform.system", return_value="Darwin")
+    @patch(
+        "termgrid.launch_macos",
+        side_effect=PermissionError("access denied"),
+    )
+    def test_launcher_permission_error_exits(self, _mock_launch, _mock_sys, capsys):
+        with pytest.raises(SystemExit) as exc_info:
+            main(["2", "/tmp"])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "permission denied" in err
+
 
 class TestBuildCdCommand:
     """Tests for _build_cd_command helper."""
@@ -417,57 +441,70 @@ class TestBuildCdCommand:
 class TestLaunchMacos:
     """Tests for macOS launcher (T6)."""
 
+    @patch("termgrid.shutil.which", return_value=None)
+    def test_missing_osascript_raises(self, mock_which):
+        tiles = [(0, 0, 100, 100)]
+        with pytest.raises(RuntimeError, match="osascript not found"):
+            launch_macos(tiles, False, None, "/tmp")
+
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_launches_correct_number_of_windows(self, mock_run, mock_sleep):
+    def test_launches_correct_number_of_windows(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 960, 1080), (964, 0, 960, 1080)]
         launch_macos(tiles, False, None, "/tmp")
         assert mock_run.call_count == 2
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_applescript_contains_bounds(self, mock_run, mock_sleep):
+    def test_applescript_contains_bounds(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 960, 540)]
         launch_macos(tiles, False, None, "/tmp")
         script_arg = mock_run.call_args[0][0][2]  # osascript -e <script>
         assert "{0, 0, 960, 540}" in script_arg
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_applescript_contains_cd_for_local(self, mock_run, mock_sleep):
+    def test_applescript_contains_cd_for_local(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 100, 100)]
         launch_macos(tiles, False, None, "/tmp")
         script_arg = mock_run.call_args[0][0][2]
         assert "cd /tmp" in script_arg
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_applescript_contains_ssh_for_remote(self, mock_run, mock_sleep):
+    def test_applescript_contains_ssh_for_remote(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 100, 100)]
         launch_macos(tiles, True, "user@host", "/app")
         script_arg = mock_run.call_args[0][0][2]
         assert "ssh user@host" in script_arg
         assert "cd /app" in script_arg
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_delay_between_windows(self, mock_run, mock_sleep):
+    def test_delay_between_windows(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 100, 100), (104, 0, 100, 100), (208, 0, 100, 100)]
         launch_macos(tiles, False, None, "/tmp")
         # Should sleep between tiles, not after the last one
         assert mock_sleep.call_count == 2
         mock_sleep.assert_called_with(0.5)
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_single_tile_no_delay(self, mock_run, mock_sleep):
+    def test_single_tile_no_delay(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 1920, 1080)]
         launch_macos(tiles, False, None, "/tmp")
         mock_sleep.assert_not_called()
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/osascript")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.run")
-    def test_calls_osascript(self, mock_run, mock_sleep):
+    def test_calls_osascript(self, mock_run, mock_sleep, _w):
         tiles = [(0, 0, 100, 100)]
         launch_macos(tiles, False, None, "/tmp")
         cmd = mock_run.call_args[0][0]
@@ -589,6 +626,12 @@ class TestLaunchLinux:
 class TestLaunchWindows:
     """Tests for Windows launcher (T8)."""
 
+    @patch("termgrid.shutil.which", return_value=None)
+    def test_missing_powershell_raises(self, mock_which):
+        tiles = [(0, 0, 100, 100)]
+        with pytest.raises(RuntimeError, match="powershell.exe not found"):
+            launch_windows(tiles, False, None, "C:\\tmp")
+
     def _make_mock_ctypes(self, target_title="termgrid-0-0"):
         """Create a mock ctypes module with windll.user32 methods."""
         mock_ctypes = MagicMock()
@@ -619,17 +662,19 @@ class TestLaunchWindows:
 
         return mock_ctypes
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_ctypes_unavailable_raises(self, mock_popen, mock_sleep):
+    def test_ctypes_unavailable_raises(self, mock_popen, mock_sleep, _w):
         """RuntimeError when ctypes.windll is unavailable (non-Windows)."""
         with patch.dict("sys.modules", {"ctypes": None, "ctypes.wintypes": None}):
             with pytest.raises(RuntimeError, match="ctypes.windll unavailable"):
                 launch_windows([(0, 0, 100, 100)], False, None, "C:\\tmp")
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_launches_correct_number_of_windows(self, mock_popen, mock_sleep):
+    def test_launches_correct_number_of_windows(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes()
         # create_unicode_buffer must return a title that matches any "termgrid-*" pattern
         call_count = {"n": 0}
@@ -648,9 +693,10 @@ class TestLaunchWindows:
             launch_windows(tiles, False, None, "C:\\tmp")
         assert mock_popen.call_count == 2
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_calls_powershell(self, mock_popen, mock_sleep):
+    def test_calls_powershell(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes()
         with patch.dict(
             "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
@@ -661,9 +707,10 @@ class TestLaunchWindows:
         assert cmd[0] == "powershell.exe"
         assert "-NoExit" in cmd
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_create_new_console_flag(self, mock_popen, mock_sleep):
+    def test_create_new_console_flag(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes()
         with patch.dict(
             "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
@@ -672,9 +719,10 @@ class TestLaunchWindows:
             launch_windows(tiles, False, None, "C:\\tmp")
         assert mock_popen.call_args[1]["creationflags"] == 0x00000010
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_sets_dpi_aware(self, mock_popen, mock_sleep):
+    def test_sets_dpi_aware(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes()
         with patch.dict(
             "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
@@ -683,9 +731,10 @@ class TestLaunchWindows:
             launch_windows(tiles, False, None, "C:\\tmp")
         mock_ctypes.windll.user32.SetProcessDPIAware.assert_called_once()
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_ssh_command_in_powershell(self, mock_popen, mock_sleep):
+    def test_ssh_command_in_powershell(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes()
         with patch.dict(
             "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}
@@ -697,9 +746,10 @@ class TestLaunchWindows:
         assert "ssh user@host" in ps_cmd
         assert "cd /app" in ps_cmd
 
+    @patch("termgrid.shutil.which", return_value="/usr/bin/powershell.exe")
     @patch("termgrid.time.sleep")
     @patch("termgrid.subprocess.Popen")
-    def test_sets_unique_window_title(self, mock_popen, mock_sleep):
+    def test_sets_unique_window_title(self, mock_popen, mock_sleep, _w):
         mock_ctypes = self._make_mock_ctypes(target_title="termgrid-50-100")
         with patch.dict(
             "sys.modules", {"ctypes": mock_ctypes, "ctypes.wintypes": MagicMock()}

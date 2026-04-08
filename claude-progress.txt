@@ -21,3 +21,5 @@ iter=7 | tokens_in=30 tokens_out=8351 | cost=$0.6121 | cumulative=$3.6285
 iter=8 | task=T8 Windows launcher | status=DONE | launch_windows() added with PowerShell + ctypes EnumWindows/MoveWindow, DPI-aware, unique window titles for identification. main() dispatches on Windows. 76 tests passing (8 new). Commit pending.
 iter=8 | tokens_in=29 tokens_out=12337 | cost=$0.7756 | cumulative=$4.4041
 iter=9 | task=T9 SSH dry-run command display | status=DONE (uncommitted) | SSH was already wired into all launchers via _build_cd_command(). Enhanced dry-run to show resolved command string. 77 tests passing (1 new). Commit blocked by hook: ruff not on PATH. Changes staged.
+iter=9 | tokens_in=31 tokens_out=6602 | cost=$0.7118 | cumulative=$5.1159
+iter=10 | task=T10 error handling & polish | status=DONE (uncommitted) | Added osascript check in launch_macos, powershell.exe check in launch_windows, RuntimeError/PermissionError/CalledProcessError handling in main(). 81 tests passing (4 new). Commit blocked by hook: ruff not on PATH. All T1-T10 code complete, staged.

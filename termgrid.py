@@ -165,7 +165,13 @@ def launch_macos(
     Each tile gets its own Terminal.app window, positioned and sized
     to the tile rect. A short delay between windows allows Terminal
     to settle before positioning.
+
+    Raises RuntimeError if osascript is not available.
     """
+    if not shutil.which("osascript"):
+        raise RuntimeError(
+            "osascript not found. This launcher requires macOS with Terminal.app."
+        )
     cd_cmd = _build_cd_command(is_remote, user_host, path)
 
     for i, (x, y, w, h) in enumerate(tiles):
@@ -266,6 +272,11 @@ def launch_windows(
 
     Raises RuntimeError if ctypes windll is unavailable (non-Windows).
     """
+    if not shutil.which("powershell.exe"):
+        raise RuntimeError(
+            "powershell.exe not found. This launcher requires Windows with PowerShell."
+        )
+
     try:
         import ctypes  # noqa: PLC0415
         import ctypes.wintypes  # noqa: PLC0415
@@ -402,14 +413,24 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(0)
 
     system = platform.system()
-    if system == "Darwin":
-        launch_macos(tiles, is_remote, user_host, path)
-    elif system == "Linux":
-        launch_linux(tiles, is_remote, user_host, path)
-    elif system == "Windows":
-        launch_windows(tiles, is_remote, user_host, path)
-    else:
-        print(f"Error: unsupported platform '{system}'", file=sys.stderr)
+    try:
+        if system == "Darwin":
+            launch_macos(tiles, is_remote, user_host, path)
+        elif system == "Linux":
+            launch_linux(tiles, is_remote, user_host, path)
+        elif system == "Windows":
+            launch_windows(tiles, is_remote, user_host, path)
+        else:
+            print(f"Error: unsupported platform '{system}'", file=sys.stderr)
+            sys.exit(1)
+    except RuntimeError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+    except subprocess.CalledProcessError as exc:
+        print(f"Error: command failed: {exc}", file=sys.stderr)
+        sys.exit(1)
+    except PermissionError as exc:
+        print(f"Error: permission denied: {exc}", file=sys.stderr)
         sys.exit(1)
 
 

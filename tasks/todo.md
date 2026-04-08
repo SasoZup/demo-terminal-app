@@ -30,4 +30,4 @@ Track current tasks here. Claude reads this at session start.
 
 ### Phase 4: Integration & Polish
 - [x] T9: Wire SSH support into all launchers — build command `ssh user@host -t "cd /path && $SHELL"`, pass to each platform launcher. Test with dry-run. (priority: medium)
-- [ ] T10: Error handling & polish — missing tools (xdotool, osascript), invalid paths, unsupported OS, permission errors. `--help` with usage examples. Graceful error messages. (priority: medium)
+- [x] T10: Error handling & polish — missing tools (xdotool, osascript), invalid paths, unsupported OS, permission errors. `--help` with usage examples. Graceful error messages. (priority: medium)

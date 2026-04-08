@@ -14,3 +14,4 @@ Format: `[YYYY-MM-DD] <one-line summary of session>`
 [2026-04-08] Iter 7: Added launch_linux() — gnome-terminal + xdotool, GDK_BACKEND=x11 for Wayland, tool availability checks. main() dispatches on Linux. T7 done, 68 tests passing.
 [2026-04-08] Iter 8: Added launch_windows() — PowerShell + ctypes EnumWindows/MoveWindow, DPI-aware, unique window titles for HWND lookup. main() dispatches on Windows. T8 done, 76 tests passing.
 [2026-04-08] Iter 9: T9 SSH support — already wired via _build_cd_command() in T6-T8. Enhanced dry-run to display resolved command (cd or ssh). T9 done, 77 tests passing.
+[2026-04-08] Iter 10: T10 error handling & polish — osascript/powershell.exe availability checks, RuntimeError/PermissionError/CalledProcessError catch in main(). All T1-T10 complete, 81 tests passing.
